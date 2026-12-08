@@ -1,0 +1,23 @@
+services:
+  gepa-notebook:
+    build: .
+    image: gepa-prompt-optimization:latest
+    env_file: .env
+    ports:
+      - "8888:8888"
+    volumes:
+      - ./notebooks:/workspace/notebooks   # edit the notebook from the host
+      - ./data:/workspace/data             # your dataset + seed prompts
+      - ./outputs:/workspace/outputs       # results, optimized prompts, GEPA run state
+      - hf-cache:/cache                    # model weights survive container restarts
+    ipc: host                              # vLLM needs shared memory
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+volumes:
+  hf-cache:
